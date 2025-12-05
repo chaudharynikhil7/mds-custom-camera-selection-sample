@@ -418,7 +418,7 @@ class DocumentScanner {
    * @remarks
    * This method shows a loading screen over the scanner container with an optional custom message.
    * It also ensures the container is visible and properly positioned.
-   * 
+   *
    * Used internally during {@link initialize} and when processing uploaded files via {@link processUploadedFile}.
    * Call {@link hideScannerLoadingOverlay} to remove the overlay.
    *
@@ -437,7 +437,7 @@ class DocumentScanner {
    * @param hideContainer - Whether to also hide the scanner container.
    *
    * @remarks
-   * This method removes the loading screen overlay created by {@link showScannerLoadingOverlay}. 
+   * This method removes the loading screen overlay created by {@link showScannerLoadingOverlay}.
    * If `hideContainer` is true, it also hides the entire scanner container element.
    *
    * @internal
@@ -626,6 +626,12 @@ class DocumentScanner {
       this.resources.cameraView = await CameraView.createInstance(this.config.scannerViewConfig?.cameraEnhancerUIPath);
       this.resources.cameraEnhancer = await CameraEnhancer.createInstance(this.resources.cameraView);
       this.resources.cvRouter = await CaptureVisionRouter.createInstance();
+
+      let cameras = await this.resources.cameraEnhancer.getAllCameras();
+      if (cameras.length) {
+        await this.resources.cameraEnhancer.selectCamera(cameras[1]);
+      }
+      console.log("cameras ", cameras);
     } catch (ex: any) {
       let errMsg = ex?.message || ex;
       throw new Error(`Resource Initialization Failed: ${errMsg}`);
@@ -701,7 +707,7 @@ class DocumentScanner {
    *
    * If a temporary license is detected, it returns a default trial license key.
    * Otherwise, it returns the original license unchanged.
-   * 
+   *
    * Called by {@link initializeDDSConfig} during configuration initialization to check key from {@link DocumentScannerConfig.license}
    *
    * @internal
@@ -833,7 +839,7 @@ class DocumentScanner {
    *
    * The configuration is normalized to ensure all views have proper containers,
    * default values are applied (like {@link DEFAULT_DCE_UI_PATH} for {@link DocumentScannerView} camera UI), and internal flags are set correctly.
-   * 
+   *
    * Called by {@link initialize} before creating view instances.
    *
    * @internal
@@ -891,7 +897,6 @@ class DocumentScanner {
       resultViewConfig,
     });
   }
-
 
   /**
    * Create individual view containers within the main container.
@@ -966,13 +971,13 @@ class DocumentScanner {
    *     onDocumentScanned: async (result) => {
    *         scannedCount++;
    *         console.log(`Scanned document ${scannedCount}`);
-   *         
+   *
    *         if (scannedCount >= 5) {
    *             scanner.stopContinuousScanning();
    *         }
    *     }
    * });
-   * 
+   *
    * await scanner.launch(); // Exits after 5 scans
    * ```
    *
@@ -987,12 +992,12 @@ class DocumentScanner {
    *         saveDocument(result);
    *     }
    * });
-   * 
+   *
    * // Bind to custom stop button
    * document.getElementById('stopBtn').addEventListener('click', () => {
    *     scanner.stopContinuousScanning();
    * });
-   * 
+   *
    * await scanner.launch(); // Will exit when stopBtn is clicked
    * ```
    *
@@ -1007,7 +1012,7 @@ class DocumentScanner {
    *
    * @remarks
    * **This method is called automatically at the end of {@link launch}, so manual invocation is typically only needed if you want to clean up resources before the scanning workflow completes.**
-   * 
+   *
    * This method performs comprehensive cleanup by:
    * - Disposing all view components (scanner, correction, result)
    * - Releasing Dynamsoft Capture Vision resources (camera, router)
@@ -1219,8 +1224,8 @@ class DocumentScanner {
    *
    * The method handles various combinations of enabled/disabled views and ensures
    * proper transitions between them (stopping capture, hiding containers, etc.).
-   * 
-   * Called by {@link launch} for single-scan mode, or repeatedly in continuous scanning mode 
+   *
+   * Called by {@link launch} for single-scan mode, or repeatedly in continuous scanning mode
    * when {@link DocumentScannerConfig.enableContinuousScanning} is true.
    *
    * @internal
@@ -1381,7 +1386,7 @@ class DocumentScanner {
       this.isCapturing = true;
 
       // Disable body scrolling to prevent scrolling away from scanner view
-      document.body.style.overflow = 'hidden';
+      document.body.style.overflow = "hidden";
 
       // Handle continuous scanning mode
       if (this.config.enableContinuousScanning) {
@@ -1410,12 +1415,14 @@ class DocumentScanner {
         }
 
         // Return the last scanned result
-        return this.resources.result || {
-          status: {
-            code: EnumResultStatus.RS_CANCELLED,
-            message: "Continuous scanning stopped",
-          },
-        };
+        return (
+          this.resources.result || {
+            status: {
+              code: EnumResultStatus.RS_CANCELLED,
+              message: "Continuous scanning stopped",
+            },
+          }
+        );
       }
 
       // Standard single-scan mode
@@ -1438,7 +1445,7 @@ class DocumentScanner {
     } finally {
       this.isCapturing = false;
       // Re-enable body scrolling when scanning session ends
-      document.body.style.overflow = '';
+      document.body.style.overflow = "";
       this.dispose();
     }
   }
